@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.dark [class~='bg-white'] {
+  background-color: #0f172a;
+}
+
+.dark [class~='bg-slate-50'] {
+  background-color: #020617;
+}
+
+.dark [class~='text-slate-900'] {
+  color: #f1f5f9;
+}
+
+.dark [class~='text-slate-600'],
+.dark [class~='text-slate-500'] {
+  color: #cbd5e1;
+}
+
+.dark [class~='border'],
+.dark [class~='border-slate-200'] {
+  border-color: #334155;
+}

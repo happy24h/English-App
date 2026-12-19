@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CefrLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
+
+enum ProgressStatus {
+  NEW
+  LEARNING
+  REVIEW
+  MASTERED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  dailyGoal    Int      @default(20) @map("daily_goal")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  progress UserProgress[]
+
+  @@map("users")
+}
+
+model Topic {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  vocabularies Vocabulary[]
+
+  @@map("topics")
+}
+
+model Vocabulary {
+  id                 String    @id @default(cuid())
+  word               String
+  phonetic           String
+  meaning            String
+  example            String
+  exampleTranslation String?   @map("example_translation")
+  level              CefrLevel
+  audioUrl           String?   @map("audio_url")
+  topicId            String    @map("topic_id")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  topic    Topic          @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  progress UserProgress[]
+
+  @@unique([word, topicId])
+  @@index([topicId])
+  @@index([level])
+  @@map("vocabularies")
+}
+
+model UserProgress {
+  id             String         @id @default(cuid())
+  userId         String         @map("user_id")
+  vocabularyId   String         @map("vocabulary_id")
+  status         ProgressStatus @default(NEW)
+  easeFactor     Float          @default(2.5) @map("ease_factor")
+  intervalDays   Int            @default(0) @map("interval_days")
+  repetitions    Int            @default(0)
+  correctCount   Int            @default(0) @map("correct_count")
+  incorrectCount Int            @default(0) @map("incorrect_count")
+  dueAt          DateTime       @default(now()) @map("due_at")
+  lastReviewedAt DateTime?      @map("last_reviewed_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vocabularyId])
+  @@index([userId, dueAt])
+  @@map("user_progress")
+}
